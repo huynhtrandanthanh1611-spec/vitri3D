@@ -47,6 +47,11 @@
 .presentation-lesson .lesson-menu-label{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}
 .presentation-lesson .lesson-menu-check{color:#18785e;font-size:20px;flex-shrink:0}
 @media(max-width:440px){.app.presentation #presentationMenuBtn{width:41px;height:41px;min-width:41px;min-height:41px}.presentation-menu-panel{top:calc(max(12px,env(safe-area-inset-top)) + 51px)}}
+/* Nút dán ảnh gốc và hộp thoại nhập ảnh từ clipboard. */
+.paste-image-button{background:#e0f2ff;color:#155789;box-shadow:0 3px 0 #a9cfe8}
+#pasteImageBox{min-height:106px;resize:none;text-align:center;background:#f2faff;border:2px dashed #83bce4;font-size:20px}
+#pasteImageBox:focus{background:#e8f6ff}
+#pasteImageStatus{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -56,14 +61,14 @@
 <aside class="sidebar" id="sidebar"><h2>📚 Bài học</h2><div class="sidebar-buttons"><button id="importBtn" class="primary">📥 Nhập JSON</button><button id="newBtn">➕ Bài mới trống</button></div><div class="lesson-list" id="lessonList"></div><div id="storageWarning" class="storage-warning hidden"></div><div class="sidebar-buttons"><button id="exportBtn">💾 Xuất JSON</button><button id="copyBtn">📋 Sao chép JSON</button></div><p class="hint">Bài được lưu trên trình duyệt này. Xuất JSON để sao lưu hoặc chuyển máy.</p></aside>
 <main class="main"><section class="stage" id="stage" aria-label="Khung mô hình 3D"><div class="canvas-host" id="canvasHost"></div><div id="loading" class="loading"><p>Đang tải mô hình 3D…</p></div><div class="lesson-title" id="lessonTitle">Ở giữa</div><div class="notice hidden" id="notice" role="status" aria-live="polite"></div><div class="quiz-panel hidden" id="quizPanel"><div class="quiz-meta" id="quizMeta"></div><div id="quizQuestion"></div><div class="quiz-feedback" id="quizFeedback" aria-live="polite"></div><div class="quiz-controls"><button class="small" id="quizRead">🔊 Đọc câu</button><button class="green small hidden" id="quizNext">Tiếp theo ➜</button><button class="small flat" id="quizClose">✕ Dừng</button></div></div><button class="original hidden" id="original" aria-label="Phóng to ảnh gốc" title="Xem ảnh gốc"><img id="originalImg" alt="Tranh gốc của bài"></button><div class="orientation" id="orientation">👆 Kéo để xoay · Chụm/cuộn để phóng to</div><div class="confetti" id="confetti"></div><div class="camera-pop hidden" id="cameraPop"><button data-view="book">📖 Như trong sách</button><button data-view="top">⬆️ Từ trên xuống</button><button data-view="left">⬅️ Từ bên trái</button><button data-view="right">➡️ Từ bên phải</button><button data-view="spin" id="spinBtn">🔄 Tự xoay</button></div></section>
 <nav class="toolbar" aria-label="Công cụ dạy học"><button id="cameraBtn" data-icon="📷" title="Góc nhìn" aria-label="Góc nhìn">📷 Góc nhìn</button><button id="arrowsBtn" data-icon="➜" title="Hiện hoặc ẩn mũi tên" aria-label="Hiện hoặc ẩn mũi tên" aria-pressed="false">➜ Hiện mũi tên</button><button id="namesBtn" data-icon="🏷️" title="Hiện hoặc ẩn tên" aria-label="Hiện hoặc ẩn tên" aria-pressed="true">🏷️ Hiện tên</button><div class="separator"></div><button id="quizBtn" data-icon="🎯" title="Đố em" aria-label="Đố em" class="yellow">🎯 Đố em</button><button id="shuffleBtn" data-icon="🔀" title="Đổi chỗ ngẫu nhiên" aria-label="Đổi chỗ ngẫu nhiên">🔀 Đổi chỗ</button><button id="resetBtn" data-icon="↩️" title="Về như cũ" aria-label="Về như cũ">↩️ Về như cũ</button><div class="separator"></div><button id="editBtn" class="primary">✏️ Chỉnh sửa</button><button id="addBtn" class="green hidden">➕ Thêm</button><button id="questionsBtn" class="hidden">❓ Câu hỏi</button><button id="editorPanelBtn" class="hidden" title="Hiện hoặc ẩn bảng chỉnh sửa">⚙️ Bảng sửa</button></nav></main>
-<aside class="edit-panel hidden" id="editPanel"><div class="row"><h2 class="grow">✏️ Chỉnh sửa</h2><button class="icon mobile-only" id="collapseEditor" title="Ẩn bảng chỉnh sửa">›</button></div><div class="edit-section"><label for="editTitle">Tên bài</label><input id="editTitle"><label for="editGround">Mặt nền</label><select id="editGround"><option value="co">🌱 Cỏ</option><option value="ban">🪵 Bàn</option><option value="ke_sach">📚 Kệ sách</option><option value="nuoc">💧 Nước</option><option value="san">🧩 Sàn</option><option value="trong">⬜ Trống</option></select><div class="row"><button id="editImage" class="small grow">🖼️ Ảnh gốc</button><button id="removeImage" class="small danger" title="Bỏ ảnh gốc">✕</button></div></div><div class="row"><h3 class="grow">Đối tượng</h3><button class="small" id="addFromPanel">➕</button></div><div class="object-list" id="objectList"></div><div class="edit-section hidden" id="objectFields"><label for="objName">Tên</label><input id="objName"><label for="objType">Loại</label><select id="objType"></select><div class="fields2"><div><label for="objColor">Màu</label><input type="color" id="objColor"></div><div><label for="objScale">Cỡ</label><input type="number" id="objScale" min="0.2" max="5" step="0.1"></div></div><label for="objDirection">Hướng mặt</label><div class="row"><button class="small" id="rotateLeft">↺</button><select id="objDirection" class="grow"><option value="truoc">Trước</option><option value="trai">Trái</option><option value="sau">Sau</option><option value="phai">Phải</option></select><button class="small" id="rotateRight">↻</button></div><div class="fields3"><div><label for="objX">Trái/phải</label><input type="number" id="objX" step="0.25"></div><div><label for="objY">Độ cao</label><input type="number" id="objY" step="0.25" min="0"></div><div><label for="objZ">Xa/gần</label><input type="number" id="objZ" step="0.25"></div></div><button class="danger" id="deleteObject">🗑️ Xóa đối tượng</button></div><p class="hint">Kéo một đối tượng lên đối tượng khác để đổi chỗ. Kéo tới ô trống để di chuyển. Điều chỉnh độ cao bằng ô số; kéo nền để xoay cảnh.</p></aside>
+<aside class="edit-panel hidden" id="editPanel"><div class="row"><h2 class="grow">✏️ Chỉnh sửa</h2><button class="icon mobile-only" id="collapseEditor" title="Ẩn bảng chỉnh sửa">›</button></div><div class="edit-section"><label for="editTitle">Tên bài</label><input id="editTitle"><label for="editGround">Mặt nền</label><select id="editGround"><option value="co">🌱 Cỏ</option><option value="ban">🪵 Bàn</option><option value="ke_sach">📚 Kệ sách</option><option value="nuoc">💧 Nước</option><option value="san">🧩 Sàn</option><option value="trong">⬜ Trống</option></select><div class="row"><button id="editImage" class="small grow">🖼️ Ảnh gốc</button><button id="removeImage" class="small danger" title="Bỏ ảnh gốc">✕</button></div><button id="pasteEditImage" class="small paste-image-button" title="Dán ảnh đã sao chép bằng Ctrl + V">📋 Dán ảnh (Ctrl + V)</button></div><div class="row"><h3 class="grow">Đối tượng</h3><button class="small" id="addFromPanel">➕</button></div><div class="object-list" id="objectList"></div><div class="edit-section hidden" id="objectFields"><label for="objName">Tên</label><input id="objName"><label for="objType">Loại</label><select id="objType"></select><div class="fields2"><div><label for="objColor">Màu</label><input type="color" id="objColor"></div><div><label for="objScale">Cỡ</label><input type="number" id="objScale" min="0.2" max="5" step="0.1"></div></div><label for="objDirection">Hướng mặt</label><div class="row"><button class="small" id="rotateLeft">↺</button><select id="objDirection" class="grow"><option value="truoc">Trước</option><option value="trai">Trái</option><option value="sau">Sau</option><option value="phai">Phải</option></select><button class="small" id="rotateRight">↻</button></div><div class="fields3"><div><label for="objX">Trái/phải</label><input type="number" id="objX" step="0.25"></div><div><label for="objY">Độ cao</label><input type="number" id="objY" step="0.25" min="0"></div><div><label for="objZ">Xa/gần</label><input type="number" id="objZ" step="0.25"></div></div><button class="danger" id="deleteObject">🗑️ Xóa đối tượng</button></div><p class="hint">Kéo một đối tượng lên đối tượng khác để đổi chỗ. Kéo tới ô trống để di chuyển. Điều chỉnh độ cao bằng ô số; kéo nền để xoay cảnh.</p></aside>
 </div>
 <!-- Nút ba gạch và danh sách bài chỉ hiện trong chế độ toàn màn hình. -->
 <button type="button" id="presentationMenuBtn" aria-label="Danh sách bài học" title="Danh sách bài học" aria-expanded="false" aria-controls="presentationMenu"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <div id="presentationMenu" class="hidden"><div id="presentationMenuBackdrop" class="presentation-menu-backdrop" aria-hidden="true"></div><nav class="presentation-menu-panel" aria-label="Chuyển bài học"><div class="presentation-menu-heading"><strong>Danh sách bài</strong><span id="presentationMenuCount"></span></div><div id="presentationLessonList" class="presentation-menu-list"></div></nav></div>
 </div>
 <!-- Hộp thoại nhập, thư viện, câu hỏi, ảnh và tiện ích -->
-<div class="modal hidden" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importHeading"><div class="dialog"><div class="dialog-head"><h2 id="importHeading">📥 Nhập dữ liệu JSON</h2><button data-close="importModal" class="icon" aria-label="Đóng">✕</button></div><div class="drop-area" id="dropArea"><textarea id="jsonInput" spellcheck="false" aria-label="Dán nội dung JSON" placeholder="Dán một bài { ... } hoặc nhiều bài [ ... ] vào đây"></textarea><div class="row"><button id="chooseJson">📂 Chọn file .json</button><button id="insertSample" class="flat">📝 Dữ liệu mẫu</button></div><input type="file" id="jsonFile" accept=".json,application/json,text/plain" hidden><p class="hint">Có thể kéo thả file .json vào đây. Hỗ trợ khối Markdown và chú thích //.</p></div><div class="row"><button id="chooseImportImage">🖼️ Thêm ảnh gốc</button><span class="hint grow" id="importImageStatus">Không bắt buộc</span><button id="clearImportImage" class="small hidden">✕ Bỏ ảnh</button></div><input type="file" id="importImageFile" accept="image/*" hidden><div id="importError" class="error hidden" role="alert"></div><div class="row"><button class="green grow" id="buildBtn">✅ Dựng mô hình</button><button data-close="importModal">Hủy</button></div></div></div>
+<div class="modal hidden" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importHeading"><div class="dialog"><div class="dialog-head"><h2 id="importHeading">📥 Nhập dữ liệu JSON</h2><button data-close="importModal" class="icon" aria-label="Đóng">✕</button></div><div class="drop-area" id="dropArea"><textarea id="jsonInput" spellcheck="false" aria-label="Dán nội dung JSON" placeholder="Dán một bài { ... } hoặc nhiều bài [ ... ] vào đây"></textarea><div class="row"><button id="chooseJson">📂 Chọn file .json</button><button id="insertSample" class="flat">📝 Dữ liệu mẫu</button></div><input type="file" id="jsonFile" accept=".json,application/json,text/plain" hidden><p class="hint">Có thể kéo thả file .json vào đây. Hỗ trợ khối Markdown và chú thích //.</p></div><div class="row"><button id="chooseImportImage">🖼️ Thêm ảnh gốc</button><button id="pasteImportImage" class="paste-image-button">📋 Dán ảnh (Ctrl + V)</button><span class="hint grow" id="importImageStatus">Không bắt buộc</span><button id="clearImportImage" class="small hidden">✕ Bỏ ảnh</button></div><input type="file" id="importImageFile" accept="image/*" hidden><div id="importError" class="error hidden" role="alert"></div><div class="row"><button class="green grow" id="buildBtn">✅ Dựng mô hình</button><button data-close="importModal">Hủy</button></div></div></div>
 <div class="modal hidden" id="libraryModal" role="dialog" aria-modal="true" aria-labelledby="libraryHeading"><div class="dialog"><div class="dialog-head"><h2 id="libraryHeading">➕ Chọn đối tượng</h2><button data-close="libraryModal" class="icon">✕</button></div><h3>Con vật</h3><div class="library" id="animalsLibrary"></div><h3>Đồ vật</h3><div class="library" id="objectsLibrary"></div></div></div>
 <div class="modal hidden" id="questionsModal" role="dialog" aria-modal="true" aria-labelledby="questionsHeading"><div class="dialog"><div class="dialog-head"><h2 id="questionsHeading">❓ Soạn câu hỏi</h2><button data-close="questionsModal" class="icon">✕</button></div><p class="hint">Chọn tất cả đối tượng được chấp nhận là đáp án. Nếu có nhiều đáp án, học sinh phải bấm đủ các đối tượng đó.</p><div id="questionList"></div><button id="addQuestion">➕ Thêm câu hỏi</button><div class="error hidden" id="questionError"></div><button id="saveQuestions" class="green">✅ Lưu câu hỏi</button></div></div>
 <div class="modal hidden" id="exportModal" role="dialog" aria-modal="true"><div class="dialog narrow"><div class="dialog-head"><h2>💾 Xuất JSON</h2><button class="icon" data-close="exportModal">✕</button></div><button id="exportOne">📄 Bài đang mở</button><button id="exportAll" class="primary">📚 Tất cả các bài</button><p class="hint">Ảnh gốc được nhúng trong JSON nếu có. Xáo vị trí khi dạy không làm thay đổi dữ liệu gốc.</p></div></div>
@@ -71,6 +76,7 @@
 <div class="modal hidden" id="confirmModal" role="dialog" aria-modal="true"><div class="dialog narrow"><h2 id="confirmTitle">Xác nhận</h2><p id="confirmText"></p><div class="row"><button id="confirmYes" class="danger grow">Đồng ý</button><button data-close="confirmModal" class="grow">Hủy</button></div></div></div>
 <div class="modal hidden" id="imageModal" role="dialog" aria-modal="true"><div class="image-dialog"><div class="row"><span class="grow">🖼️ Tranh gốc</span><button class="icon" data-close="imageModal">✕</button></div><img id="largeImage" alt="Tranh gốc phóng to"></div></div>
 <div class="modal hidden" id="copyModal" role="dialog" aria-modal="true"><div class="dialog"><div class="dialog-head"><h2>📋 Sao chép JSON</h2><button class="icon" data-close="copyModal">✕</button></div><p class="hint">Trình duyệt không cho tự động sao chép. Hãy chọn văn bản và sao chép.</p><textarea id="copyText" rows="10" readonly></textarea><button id="selectCopy" class="primary">Chọn toàn bộ</button></div></div>
+<div class="modal hidden" id="pasteImageModal" role="dialog" aria-modal="true" aria-labelledby="pasteImageHeading"><div class="dialog narrow"><div class="dialog-head"><h2 id="pasteImageHeading">📋 Dán ảnh gốc</h2><button class="icon" data-close="pasteImageModal" aria-label="Đóng">✕</button></div><p class="hint">Sao chép ảnh hoặc chụp màn hình trước, sau đó nhấn Ctrl + V (Mac: ⌘ + V). Trên máy tính bảng, chạm giữ trong ô và chọn Dán nếu thiết bị hỗ trợ.</p><textarea id="pasteImageBox" rows="3" spellcheck="false" aria-label="Ô dán ảnh từ clipboard" placeholder="Bấm vào đây rồi dán ảnh"></textarea><p class="hint" id="pasteImageStatus" role="status" aria-live="polite">Đang chờ ảnh…</p><button data-close="pasteImageModal" class="flat">Hủy</button></div></div>
 <input type="file" id="editImageFile" accept="image/*" hidden><div class="toast hidden" id="toast" role="status"></div>
 <script type="module">
 /* ============================================================
@@ -103,7 +109,7 @@ function toast(msg){clearTimeout(toastTimer);$('toast').textContent=msg;show('to
 function notice(msg,kind='',hold=4200){clearTimeout(noticeTimer);$('notice').textContent=msg;$('notice').className='notice '+kind;if(!quiz)show('notice');if(hold>0)noticeTimer=setTimeout(()=>show('notice',false),hold);}
 function clearNotice(){clearTimeout(noticeTimer);show('notice',false);}
 function openModal(id){lastFocus=document.activeElement;show(id);const el=$(id).querySelector('textarea,input:not([type=file]),button');setTimeout(()=>el?.focus(),30);}
-function closeModal(id){show(id,false);if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});}
+function closeModal(id){show(id,false);if(id==='pasteImageModal'){const opener=pasteImageSession?.opener;pasteImageSession=null;pasteImageSerial++;if(opener?.isConnected)opener.focus({preventScroll:true});return;}if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});}
 function confirmDialog(title,text,fn){$('confirmTitle').textContent=title;$('confirmText').textContent=text;confirmAction=fn;openModal('confirmModal');}
 function downloadJSON(data,name){const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download=(name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'bai-hoc')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 // Bỏ chú thích ngoài chuỗi, giữ nguyên số dòng để thông báo lỗi chính xác.
@@ -157,6 +163,97 @@ function renderQuestions(){const root=$('questionList');root.replaceChildren();i
 function storeQuestions(){const names=new Set(live.doi_tuong.map(o=>o.ten));for(let i=0;i<questionDraft.length;i++){let q=questionDraft[i];q.hoi=q.hoi.trim();q.dap_an=q.dap_an.filter(n=>names.has(n));if(!q.hoi||!q.dap_an.length){$('questionError').textContent='Câu '+(i+1)+' cần nội dung và ít nhất một đáp án có trong bài.';show('questionError');return;}}live.cau_hoi=clone(questionDraft);saveDraft();renderHeader();closeModal('questionsModal');toast('Đã lưu câu hỏi.');}
 function readJSONFile(file){if(!file)return;file.text().then(s=>{$('jsonInput').value=s;show('importError',false);}).catch(()=>{$('importError').textContent='Không đọc được file. Hãy chọn lại.';show('importError');});}
 function setImportImage(v){importImage=v;$('importImageStatus').textContent=v?'Đã gắn ảnh gốc (bài đầu tiên khi nhập nhiều bài)':'Không bắt buộc';show('clearImportImage',!!v);}
+/* Dán ảnh từ clipboard: hỗ trợ nút dán và sự kiện Ctrl+V, không gửi ảnh ra ngoài. */
+let pasteImageSession=null,pasteImageSerial=0;
+function imagePasteTarget(){
+ const modal=[...document.querySelectorAll('.modal:not(.hidden)')].at(-1);
+ if(modal?.id==='pasteImageModal')return pasteImageSession?.target||null;
+ if(modal?.id==='importModal')return {mode:'import'};
+ if(!modal&&editing)return {mode:'edit',id:currentId,data:live};
+ return null;
+}
+function pasteTargetValid(target,session,ticket){
+ if(ticket!==pasteImageSerial)return false;
+ if(session&&(pasteImageSession!==session||$('pasteImageModal').classList.contains('hidden')))return false;
+ if(target.mode==='import')return !$('importModal').classList.contains('hidden');
+ return editing&&currentId===target.id&&live===target.data;
+}
+function clipboardImage(event){
+ const data=event.clipboardData;
+ if(!data)return null;
+ for(const item of Array.from(data.items||[])){
+  if(item.kind==='file'&&item.type.startsWith('image/')){const blob=item.getAsFile();if(blob)return blob;}
+ }
+ return Array.from(data.files||[]).find(file=>file.type.startsWith('image/'))||null;
+}
+async function applyPastedImage(blob,target,session,ticket){
+ if(!pasteTargetValid(target,session,ticket))return;
+ try{
+  const image=await readImage(blob);
+  if(!pasteTargetValid(target,session,ticket))return;
+  if(target.mode==='import'){
+   setImportImage(image);
+   if(session)closeModal('pasteImageModal');
+   toast('Đã dán ảnh gốc vào bài nhập.');
+  }else{
+   live.anh_goc=image;
+   const saved=saveDraft();
+   renderAll();
+   if(session)closeModal('pasteImageModal');
+   toast(saved?'Đã dán và lưu ảnh gốc.':'Đã dán ảnh vào bài. Hãy xuất JSON để lưu nếu bộ nhớ đã đầy.');
+  }
+ }catch(err){
+  if(!pasteTargetValid(target,session,ticket))return;
+  const msg='Không đọc được ảnh. Hãy sao chép lại ảnh hoặc chọn file ảnh.';
+  if(session)$('pasteImageStatus').textContent=msg;
+  else toast(msg);
+ }
+}
+async function openImagePaste(mode){
+ const target=mode==='import'?{mode:'import'}:{mode:'edit',id:currentId,data:live};
+ const session={target,opener:document.activeElement};
+ pasteImageSession=session;
+ const ticket=++pasteImageSerial;
+ $('pasteImageBox').value='';
+ $('pasteImageStatus').textContent='Nhấn Ctrl + V để dán ảnh.';
+ show('pasteImageModal');
+ $('pasteImageBox').focus({preventScroll:true});
+ // Đọc trực tiếp nếu trình duyệt cho phép; sự kiện paste vẫn hoạt động khi bị chặn.
+ try{
+  if(!navigator.clipboard?.read)return;
+  const items=await navigator.clipboard.read();
+  if(!pasteTargetValid(target,session,ticket))return;
+  for(const item of items){
+   const type=['image/png','image/jpeg','image/webp','image/gif'].find(t=>item.types.includes(t))||item.types.find(t=>t.startsWith('image/'));
+   if(!type)continue;
+   const blob=await item.getType(type);
+   if(!pasteTargetValid(target,session,ticket))return;
+   $('pasteImageStatus').textContent='Đang nhận ảnh…';
+   await applyPastedImage(blob,target,session,ticket);
+   return;
+  }
+  $('pasteImageStatus').textContent='Clipboard chưa có ảnh. Hãy sao chép ảnh rồi nhấn Ctrl + V.';
+ }catch{
+  if(pasteTargetValid(target,session,ticket))$('pasteImageStatus').textContent='Hãy nhấn Ctrl + V để dán ảnh vào ô trên.';
+ }
+}
+function handleImagePaste(event){
+ const target=imagePasteTarget();
+ if(!target)return;
+ const session=pasteImageSession;
+ const blob=clipboardImage(event);
+ if(!blob){
+  if(session&&event.target===$('pasteImageBox')){
+   event.preventDefault();
+   $('pasteImageStatus').textContent='Chưa nhận được ảnh. Hãy sao chép hình ảnh rồi dán lại.';
+  }
+  return; // Văn bản JSON và nội dung nhập liệu khác vẫn được dán bình thường.
+ }
+ event.preventDefault();
+ const ticket=++pasteImageSerial;
+ if(session)$('pasteImageStatus').textContent='Đang nhận ảnh…';
+ void applyPastedImage(blob,target,session,ticket);
+}
 function buildImported(){try{const arr=parseInput($('jsonInput').value);if(importImage)arr[0].anh_goc=importImage;saveDraft();const records=arr.map(d=>({id:uid(),data:d}));lessons.push(...records);switchLesson(records[0].id);closeModal('importModal');$('jsonInput').value='';setImportImage('');show('importError',false);toast('Đã tạo '+records.length+' bài học.');}catch(e){$('importError').textContent=e.message;show('importError');}}
 async function copyJSON(){const text=JSON.stringify(publicData(activeData()),null,2);try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);toast('Đã sao chép JSON.');return;}}catch{}const temp=el('textarea');temp.value=text;temp.style.cssText='position:fixed;opacity:0;left:0;top:0';document.body.append(temp);temp.select();let ok=false;try{ok=document.execCommand('copy');}catch{}temp.remove();if(ok)toast('Đã sao chép JSON.');else{$('copyText').value=text;openModal('copyModal');$('copyText').select();}}
 /* ============================================================
@@ -198,6 +295,7 @@ function setPresentationMenu(on,focusButton=false){
 }
 function setPresentation(on){setPresentationMenu(false);$('app').classList.toggle('presentation',on);$('fullscreen').textContent=on?'✕':'⛶';$('fullscreen').title=on?'Thoát toàn màn hình':'Toàn màn hình';$('fullscreen').setAttribute('aria-label',$('fullscreen').title);show('cameraPop',false);}
 function bindUI(){const on=(id,fn,event='click')=>$(id).addEventListener(event,fn);document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeModal(b.dataset.close));document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id);}));document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=[...document.querySelectorAll('.modal:not(.hidden)')].at(-1);if(m)closeModal(m.id);else if(!$('presentationMenu').classList.contains('hidden')){setPresentationMenu(false,true);e.preventDefault();}else if(!$('cameraPop').classList.contains('hidden'))show('cameraPop',false);else if(quiz)stopQuiz();else if($('app').classList.contains('presentation')&&!document.fullscreenElement)setPresentation(false);}});
+ document.addEventListener('paste',handleImagePaste);on('pasteEditImage',()=>openImagePaste('edit'));on('pasteImportImage',()=>openImagePaste('import'));
  on('presentationMenuBtn',()=>setPresentationMenu($('presentationMenu').classList.contains('hidden')));on('presentationMenuBackdrop',()=>setPresentationMenu(false,true));
  on('sideToggle',()=>{if(matchMedia('(max-width:800px)').matches)$('app').classList.toggle('side-open');else $('app').classList.toggle('hide-side');});on('importBtn',()=>{show('importError',false);openModal('importModal');});on('newBtn',()=>{saveDraft();const l=lessonRecord({tieu_de:'Bài mới',mat_nen:'co',doi_tuong:[],cau_hoi:[]});lessons.push(l);switchLesson(l.id);enterEdit();});on('exportBtn',()=>openModal('exportModal'));on('exportOne',()=>{downloadJSON(publicData(activeData()),activeData().tieu_de);closeModal('exportModal');});on('exportAll',()=>{saveDraft();downloadJSON(lessons.map(l=>publicData(l.data)),'Ai dung o dau - Tat ca bai hoc');closeModal('exportModal');});on('copyBtn',copyJSON);on('selectCopy',()=>{$('copyText').focus();$('copyText').select();});on('renameSave',()=>{let l=lessons.find(l=>l.id===renameId);if(l){l.data.tieu_de=str($('renameInput').value,'Bài chưa đặt tên');if(l.id===currentId)live.tieu_de=l.data.tieu_de;save();renderAll();}closeModal('nameModal');});on('confirmYes',()=>{closeModal('confirmModal');const fn=confirmAction;confirmAction=null;fn?.();});
  on('chooseJson',()=>$('jsonFile').click());on('jsonFile',e=>{readJSONFile(e.target.files[0]);e.target.value='';},'change');on('insertSample',()=>{$('jsonInput').value=JSON.stringify(SAMPLE,null,2);show('importError',false);});on('chooseImportImage',()=>$('importImageFile').click());on('importImageFile',async e=>{try{if(e.target.files[0])setImportImage(await readImage(e.target.files[0]));}catch(err){toast(err.message);}e.target.value='';},'change');on('clearImportImage',()=>setImportImage(''));on('buildBtn',buildImported);for(const ev of ['dragenter','dragover'])$('dropArea').addEventListener(ev,e=>{e.preventDefault();$('dropArea').classList.add('dragover');});for(const ev of ['dragleave','drop'])$('dropArea').addEventListener(ev,e=>{e.preventDefault();$('dropArea').classList.remove('dragover');if(ev==='drop'){const f=e.dataTransfer.files[0];if(f)readJSONFile(f);else{const s=e.dataTransfer.getData('text/plain');if(s)$('jsonInput').value=s;}}});
