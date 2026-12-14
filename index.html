@@ -665,8 +665,27 @@ function modelLibrary(T){const sphereG=new T.SphereGeometry(1,32,24),boxG=new T.
   if(delta.lengthSq()>0)mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());
   return mesh;
  }
+ // Da chibi sáng đều như tranh: chuyển sắc mềm theo hình khối, không nhận bóng tự đổ.
+ // Dùng chung hình học và vật liệu để tránh cấp phát lại khi chuyển bài.
+ const girlSkinSphere=sphereG.clone(),girlFaceMaterials=new Map();
+ const skinNormals=girlSkinSphere.getAttribute('normal'),skinColors=new Float32Array(skinNormals.count*3);
+ for(let i=0;i<skinNormals.count;i++){
+  const light=clamp(.5+.5*(.72*skinNormals.getY(i)+.40*skinNormals.getZ(i)),0,1);
+  const tone=.79+.21*light;
+  skinColors[i*3]=tone;skinColors[i*3+1]=tone;skinColors[i*3+2]=tone;
+ }
+ girlSkinSphere.setAttribute('color',new T.BufferAttribute(skinColors,3));
+ function brightenGirlMesh(mesh,soft){
+  const color='#'+mesh.material.color.getHexString(),gradient=soft&&mesh.geometry===sphereG,key=color+'|'+gradient;
+  if(!girlFaceMaterials.has(key))girlFaceMaterials.set(key,new T.MeshBasicMaterial({color,vertexColors:gradient}));
+  if(gradient)mesh.geometry=girlSkinSphere;
+  mesh.material=girlFaceMaterials.get(key);
+  mesh.receiveShadow=false;
+  // Bỏ viền tối chồng nhau ở mắt, mũi, da và gọng kính; vẫn giữ hình học 3D.
+  mesh.userData.ink=false;
+ }
  function schoolGirl(c){
-  const g=group(),skin='#ffcd9e',skinShade='#f4b88a',gold='#e99817',goldLight='#ffba30',red='#dc3156',navy=shade(c,.83);
+  const g=group(),skin='#ffd9bd',skinShade='#f3bda1',gold='#e99817',goldLight='#ffba30',red='#dc3156',navy=shade(c,.83);
   // Chân, giày đỏ, váy xanh và áo tay ngắn.
   for(const sign of [-1,1]){
    const x=sign*.24;
@@ -680,6 +699,7 @@ function modelLibrary(T){const sphereG=new T.SphereGeometry(1,32,24),boxG=new T.
   cy(g,skin,0,2.10,.015,.15,.27,.14);
   for(const sign of [-1,1])s(g,c,sign*.43,1.86,0,.22,.25,.26,0,0,sign*.29);
   // Tóc vàng ôm sau đầu, khuôn mặt tròn, hai bím tóc.
+  const headStart=g.children.length;
   s(g,gold,0,2.81,-.16,.77,.79,.60);
   for(const sign of [-1,1]){
    s(g,gold,sign*.62,2.68,-.10,.17,.49,.27,0,0,-sign*.20);
@@ -707,7 +727,7 @@ function modelLibrary(T){const sphereG=new T.SphereGeometry(1,32,24),boxG=new T.
    s(g,'#392e36',x,2.78,.677,.105,.128,.043);
    s(g,'#171c25',x,2.78,.710,.066,.084,.020);
    s(g,'#ffffff',x-.030,2.825,.731,.032,.035,.014);
-   s(g,'#f5a09a',sign*.43,2.54,.52,.116,.055,.028);
+   s(g,'#f5a3aa',sign*.43,2.54,.52,.116,.055,.028);
    stroke(g,[[x-.11,3.015,.56],[x,3.052,.60],[x+.09,3.02,.57]],'#b87c34',.016);
    const rim=part(g,torusG,red,x,2.80,.704,.274,.255,.20);
    rim.userData.ink=false;
@@ -716,6 +736,7 @@ function modelLibrary(T){const sphereG=new T.SphereGeometry(1,32,24),boxG=new T.
   stroke(g,[[-.07,2.80,.72],[0,2.83,.755],[.07,2.80,.72]],red,.035);
   s(g,skinShade,0,2.61,.675,.064,.045,.044);
   stroke(g,[[-.13,2.47,.59],[-.065,2.425,.623],[0,2.414,.637],[.065,2.425,.623],[.13,2.47,.59]],'#be3d49',.024);
+  const headParts=new Set(g.children.slice(headStart));
   // Hai quyển sách đỏ và xanh lá, ôm sát ngực; bìa và trang sách có độ dày thật.
   function heldBook(color,x,y,z,angle){
    const bk=group();bk.position.set(x,y,z);bk.rotation.z=angle;
@@ -738,6 +759,17 @@ function modelLibrary(T){const sphereG=new T.SphereGeometry(1,32,24),boxG=new T.
    s(g,skin,h[0],h[1],h[2],.118,.138,.058,0,0,h[0]<0?-.38:.38);
    for(let j=0;j<3;j++)s(g,skin,h[0]+(h[0]<0?1:-1)*(.065+j*.018),h[1]+.07+j*.026,h[2]+.025,.07,.026,.033,0,0,h[0]<0?.4:-.4);
   }
+  // Da tay chân cùng tông da mặt; các vật khác vẫn dùng ánh sáng 3D cũ.
+  const hairColors=new Set([gold.toLowerCase(),goldLight.toLowerCase(),'#d97724']);
+  g.traverse(mesh=>{
+   if(!mesh.isMesh)return;
+   const color=('#'+mesh.material.color.getHexString()).toLowerCase();
+   const isSkin=color===skin.toLowerCase()||color===skinShade.toLowerCase();
+   if(headParts.has(mesh)){
+    mesh.receiveShadow=false;
+    if(!hairColors.has(color))brightenGirlMesh(mesh,isSkin||color==='#f5a3aa');
+   }else if(isSkin)brightenGirlMesh(mesh,true);
+  });
   return g;
  }
  function birthdayCake(c){
